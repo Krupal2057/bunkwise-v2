@@ -7,7 +7,7 @@ username_validator = RegexValidator(
     "Use 3-30 characters, starting with a letter: letters, numbers, _ or .",
 )
 mobile_validator = RegexValidator(
-    r"^[6-9][0-9]{9}Z", "Enter a 10-digit Indian mobile number."
+    r"\A[6-9][0-9]{9}\Z", "Enter a 10-digit Indian mobile number."
 )
 
 
