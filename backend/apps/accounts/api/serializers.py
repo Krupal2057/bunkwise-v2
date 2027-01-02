@@ -1,13 +1,24 @@
-import re
 from collections.abc import Mapping
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from rest_framework import serializers
+from apps.accounts.utils import clean_mobile
 
 from apps.accounts.models import User
 
+class LoginSerializer(serializers.Serializer):
+    identifier = serializers.CharField(max_length=254)
+    password = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
 
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "username", "email", "mobile", "roll_number",
+                  "first_name", "last_name"]
+
+        
 class SignupSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False)
 
@@ -27,8 +38,7 @@ class SignupSerializer(serializers.ModelSerializer):
 
             mobile = data.get("mobile")
             if isinstance(mobile, str):
-                mobile = re.sub(r"[\s-]", "", mobile)  # any spaces and dashes
-                data["mobile"] = mobile.removeprefix("+91")
+                data["mobile"] = clean_mobile(mobile)
 
         return super().to_internal_value(data)
 
